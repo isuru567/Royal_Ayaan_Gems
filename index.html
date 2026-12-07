@@ -1,368 +1,177 @@
 <!DOCTYPE html>
 <html lang="si">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gem Stock</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --tx: #eef0f4;
-      --mut: #9aa3b2;
-      --ac: #3fc1c9;
-      --bd: #2a2f3a;
-      --wa: #25d366;
-      --dg: #e5484d
-    }
-
-    @media(prefers-color-scheme:light) {
-      :root {
-        --bg: #f6f7f9;
-        --card: #fff;
-        --tx: #14171c;
-        --mut: #5b6472;
-        --bd: #dfe3ea
-      }
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--tx)
-    }
-
-    header {
-      padding: 28px 16px;
-      text-align: center;
-      border-bottom: 1px solid var(--bd)
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.8rem
-    }
-
-    header p {
-      margin: 6px 0 0;
-      color: var(--mut)
-    }
-
-    .wrap {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 16px
-    }
-
-    .bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px
-    }
-
-    input,
-    select,
-    textarea,
-    button {
-      font: inherit;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--bd);
-      background: var(--card);
-      color: var(--tx)
-    }
-
-    input,
-    select,
-    textarea {
-      flex: 1;
-      min-width: 140px;
-      width: 100%
-    }
-
-    .bar input,
-    .bar select {
-      width: auto
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 16px
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column
-    }
-
-    .card img,
-    .ph {
-      width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      background: var(--bd)
-    }
-
-    .ph {
-      display: grid;
-      place-items: center;
-      color: var(--mut)
-    }
-
-    .in {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1
-    }
-
-    .in h3 {
-      margin: 0
-    }
-
-    .m {
-      color: var(--mut);
-      font-size: .9rem
-    }
-
-    .pr {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--ac)
-    }
-
-    .acts {
-      display: flex;
-      gap: 8px;
-      margin-top: auto
-    }
-
-    .acts a,
-    .acts button {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      color: #fff;
-      border: 0;
-      cursor: pointer;
-      padding: 10px;
-      border-radius: 8px;
-      font-weight: 600
-    }
-
-    .call {
-      background: #3b82f6
-    }
-
-    .wa {
-      background: var(--wa)
-    }
-
-    .ed {
-      background: var(--ac)
-    }
-
-    .del {
-      background: var(--dg)
-    }
-
-    .pri {
-      background: var(--ac);
-      color: #fff;
-      border: 0;
-      cursor: pointer;
-      font-weight: 600
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--bd);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      display: grid;
-      gap: 10px
-    }
-
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap
-    }
-
-    .hide {
-      display: none
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--mut);
-      padding: 40px
-    }
-
-    a.lnk {
-      color: var(--ac);
-      cursor: pointer
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gem Stock</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--tx:#eef0f4;--mut:#9aa3b2;--ac:#3fc1c9;--bd:#2a2f3a;--wa:#25d366;--dg:#e5484d}
+@media(prefers-color-scheme:light){:root{--bg:#f6f7f9;--card:#fff;--tx:#14171c;--mut:#5b6472;--bd:#dfe3ea}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:28px 16px;text-align:center;border-bottom:1px solid var(--bd)}
+h1{margin:0;font-size:1.8rem}header p{margin:6px 0 0;color:var(--mut)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+input,select,textarea,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+input,select,textarea{flex:1;min-width:140px;width:100%}.bar input,.bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bd)}
+.ph{display:grid;place-items:center;color:var(--mut)}
+.in{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.in h3{margin:0}.m{color:var(--mut);font-size:.9rem}.pr{font-size:1.2rem;font-weight:700;color:var(--ac)}
+.acts{display:flex;gap:8px;margin-top:auto}
+.acts a,.acts button{flex:1;text-align:center;text-decoration:none;color:#fff;border:0;cursor:pointer;padding:10px;border-radius:8px;font-weight:600}
+.call{background:#3b82f6}.wa{background:var(--wa)}.ed{background:var(--ac)}.del{background:var(--dg)}
+.pri{background:var(--ac);color:#fff;border:0;cursor:pointer;font-weight:600}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px;display:grid;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.hide{display:none}.empty{text-align:center;color:var(--mut);padding:40px}
+a.lnk{color:var(--ac);cursor:pointer}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1 id="shopName"></h1>
-    <p>Natural Gemstones — Direct from Sri Lanka</p>
-  </header>
-  <div class="wrap">
+<header><h1 id="shopName"></h1><p>Natural Gemstones — Direct from Sri Lanka</p></header>
+<div class="wrap">
 
-    <!-- PUBLIC VIEW -->
-    <div id="pub">
-      <div class="bar">
-        <input id="q" placeholder="Search gems...">
-        <select id="tf">
-          <option value="">All types</option>
-        </select>
-        <select id="sort">
-          <option value="n">Newest</option>
-          <option value="l">Price: Low → High</option>
-          <option value="h">Price: High → Low</option>
-        </select>
-      </div>
-      <div id="grid" class="grid"></div>
-    </div>
-
-    <!-- ADMIN VIEW -->
-    <div id="adm" class="hide">
-      <div id="login" class="panel" style="max-width:380px;margin:auto">
-        <h2 style="margin:0">Admin Login</h2>
-        <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password">
-        <button class="pri" onclick="login()">Login</button>
-        <div id="lerr" class="m"></div>
-      </div>
-      <div id="dash" class="hide">
-        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
-          <h2 style="margin:0">Manage Gems</h2><span><a class="lnk" href="#">View site</a> · <a class="lnk"
-              onclick="logout()">Logout</a></span>
-        </div>
-        <div class="panel">
-          <h3 id="ft" style="margin:0">Add new gem</h3>
-          <input type="hidden" id="gid">
-          <div class="row"><input id="gn" placeholder="Name (e.g. Blue Sapphire)"><input id="gt"
-              placeholder="Type (Sapphire, Ruby...)"></div>
-          <div class="row"><input id="gc" type="number" step="0.01" placeholder="Carats"><input id="gp" type="number"
-              placeholder="Price (LKR)"></div>
-          <textarea id="gd" rows="2" placeholder="Description (colour, origin, certificate...)"></textarea>
-          <input id="gi" type="file" accept="image/*">
-          <div class="row"><button class="pri" id="sv" onclick="save()">Save gem</button><button
-              onclick="resetF()">Clear</button></div>
-          <div id="msg" class="m"></div>
-        </div>
-        <div id="alist" class="grid"></div>
-      </div>
-    </div>
+<!-- PUBLIC VIEW -->
+<div id="pub">
+  <div class="bar">
+    <input id="q" placeholder="Search gems...">
+    <select id="tf"><option value="">All types</option></select>
+    <select id="sort"><option value="n">Newest</option><option value="l">Price: Low → High</option><option value="h">Price: High → Low</option></select>
   </div>
+  <div id="grid" class="grid"></div>
+</div>
 
-  <script>
-    
-    /* ===== SETTINGS: edit these ===== */
-    const SUPABASE_URL = "https://pjhvbjntuphbkiwtunhc.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_JqfzAc5Hzk2caeZMCdkrsA_ufT1rMlo";
-    const SHOP_NAME = "Royal Ayaan";
-    const WHATSAPP = "+94760911008";
-    const PHONE = "+94760911008";
-    /* ================================= */
+<!-- ADMIN VIEW -->
+<div id="adm" class="hide">
+  <div id="login" class="panel" style="max-width:380px;margin:auto">
+    <h2 style="margin:0">Admin Login</h2>
+    <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password">
+    <button class="pri" onclick="login()">Login</button><div id="lerr" class="m"></div>
+  </div>
+  <div id="dash" class="hide">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0">Manage Gems</h2><span><a class="lnk" href="#">View site</a> · <a class="lnk" onclick="logout()">Logout</a></span>
+    </div>
+    <div class="panel">
+      <h3 id="ft" style="margin:0">Add new gem</h3>
+      <input type="hidden" id="gid">
+      <div class="row"><input id="gn" placeholder="Name (e.g. Blue Sapphire 3.2ct)"><select id="gts" onchange="typeChg()"></select></div>
+      <input id="gto" class="hide" placeholder="Type the gem type here...">
+      <div class="row"><input id="gc" type="number" step="0.01" placeholder="Carats"><input id="gp" type="number" placeholder="Price (LKR)"></div>
+      <textarea id="gd" rows="2" placeholder="Description (colour, origin, certificate...)"></textarea>
+      <input id="gi" type="file" accept="image/*">
+      <div class="row"><button class="pri" id="sv" onclick="save()">Save gem</button><button onclick="resetF()">Clear</button></div>
+      <div id="msg" class="m"></div>
+    </div>
+    <div id="alist" class="grid"></div>
+  </div>
+</div>
+</div>
 
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const $ = id => document.getElementById(id);
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-    const fmt = n => n ? "LKR " + Number(n).toLocaleString() : "Call for price";
-    let gems = [];
-    $("shopName").textContent = "💎 " + SHOP_NAME; document.title = SHOP_NAME;
+<script>
+/* ===== SETTINGS: edit these ===== */
+const SUPABASE_URL = "https://pjhvbjntuphbkiwtunhc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_JqfzAc5Hzk2caeZMCdkrsA_ufT1rMlo";
+const SHOP_NAME    = "Royal Ayaan";
+const WHATSAPP     = "94760911008";   // country code, no + or spaces
+const PHONE        = "+94760911008";
+/* ================================= */
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TYPES = ["Blue Sapphire","Yellow Sapphire","Pink Sapphire","Padparadscha","Star Sapphire","Ruby","Cat's Eye","Alexandrite","Spinel","Garnet","Moonstone","Topaz","Tourmaline","Aquamarine","Zircon"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n ? "LKR " + Number(n).toLocaleString() : "Call for price";
+let gems = [];
+$("shopName").textContent = "💎 " + SHOP_NAME; document.title = SHOP_NAME;
 
-    async function load() {
-      const {data, error} = await sb.from("gems").select("*").order("created_at", {ascending: false});
-      if (error) {$("grid").innerHTML = '<div class="empty">Could not load gems. Check settings.</div>'; return;}
-      gems = data; fillTypes(); render(); if (!$("dash").classList.contains("hide")) renderAdmin();
-    }
-    function fillTypes() {
-      const cur = $("tf").value, ts = [...new Set(gems.map(g => g.type).filter(Boolean))];
-      $("tf").innerHTML = '<option value="">All types</option>' + ts.map(t => `<option ${t === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
-    }
-    function card(g, admin) {
-      const msg = encodeURIComponent(`Hello, I'm interested in: ${g.name} (${g.carats || "-"} ct) - ${fmt(g.price)}. Ref: ${g.id.slice(0, 8)}`);
-      const img = g.image_url ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy">` : `<div class="ph">💎</div>`;
-      const acts = admin
-        ? `<button class="ed" onclick="edit('${g.id}')">Edit</button><button class="del" onclick="del('${g.id}')">Sold / Delete</button>`
-        : `<a class="call" href="tel:${PHONE}">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${msg}">WhatsApp</a>`;
-      return `<div class="card">${img}<div class="in"><h3>${esc(g.name)}</h3><div class="m">${esc(g.type)} ${g.carats ? "· " + g.carats + " ct" : ""}</div><div class="m">${esc(g.description)}</div><div class="pr">${fmt(g.price)}</div><div class="acts">${acts}</div></div></div>`;
-    }
-    function render() {
-      const q = $("q").value.toLowerCase(), t = $("tf").value, s = $("sort").value;
-      let l = gems.filter(g => (!t || g.type === t) && (`${g.name} ${g.type} ${g.description}`.toLowerCase().includes(q)));
-      if (s === "l") l.sort((a, b) => (a.price || 0) - (b.price || 0)); if (s === "h") l.sort((a, b) => (b.price || 0) - (a.price || 0));
-      $("grid").innerHTML = l.length ? l.map(g => card(g, false)).join("") : '<div class="empty">No gems found.</div>';
-    }
-    ["q", "tf", "sort"].forEach(i => $(i).addEventListener("input", render));
+async function load(){
+  const {data,error} = await sb.from("gems").select("*").order("created_at",{ascending:false});
+  if(error){ $("grid").innerHTML='<div class="empty">Could not load gems. Check settings.</div>'; return; }
+  gems = data; fillTypes(); render(); if(!$("dash").classList.contains("hide")) renderAdmin();
+}
+function fillTypes(){
+  const cur = $("tf").value, ts = [...new Set(gems.map(g=>g.type).filter(Boolean))];
+  $("tf").innerHTML = '<option value="">All types</option>' + ts.map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("");
+}
+function card(g, admin){
+  const msg = encodeURIComponent(`Hello, I'm interested in: ${g.name} (${g.carats||"-"} ct) - ${fmt(g.price)}. Ref: ${g.id.slice(0,8)}`);
+  const img = g.image_url ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy">` : `<div class="ph">💎</div>`;
+  const acts = admin
+    ? `<button class="ed" onclick="edit('${g.id}')">Edit</button><button class="del" onclick="del('${g.id}')">Sold / Delete</button>`
+    : `<a class="call" href="tel:${PHONE}">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${msg}">WhatsApp</a>`;
+  return `<div class="card">${img}<div class="in"><h3>${esc(g.name)}</h3><div class="m">${esc(g.type)} ${g.carats?"· "+g.carats+" ct":""}</div><div class="m">${esc(g.description)}</div><div class="pr">${fmt(g.price)}</div><div class="acts">${acts}</div></div></div>`;
+}
+function render(){
+  const q=$("q").value.toLowerCase(), t=$("tf").value, s=$("sort").value;
+  let l = gems.filter(g=>(!t||g.type===t)&&(`${g.name} ${g.type} ${g.description}`.toLowerCase().includes(q)));
+  if(s==="l") l.sort((a,b)=>(a.price||0)-(b.price||0)); if(s==="h") l.sort((a,b)=>(b.price||0)-(a.price||0));
+  $("grid").innerHTML = l.length ? l.map(g=>card(g,false)).join("") : '<div class="empty">No gems found.</div>';
+}
+["q","tf","sort"].forEach(i=>$(i).addEventListener("input",render));
 
-    /* ---- Admin ---- */
-    function renderAdmin() {$("alist").innerHTML = gems.map(g => card(g, true)).join("") || '<div class="empty">No gems yet.</div>';}
-    async function route() {
-      const isAdmin = location.hash === "#admin";
-      $("pub").classList.toggle("hide", isAdmin); $("adm").classList.toggle("hide", !isAdmin);
-      if (isAdmin) {
-        const {data} = await sb.auth.getSession();
-        $("login").classList.toggle("hide", !!data.session); $("dash").classList.toggle("hide", !data.session);
-        if (data.session) renderAdmin();
-      }
-    }
-    async function login() {
-      const {error} = await sb.auth.signInWithPassword({email: $("em").value, password: $("pw").value});
-      $("lerr").textContent = error ? "Wrong email or password" : ""; if (!error) route();
-    }
-    async function logout() {await sb.auth.signOut(); route();}
-    function resetF() {["gid", "gn", "gt", "gc", "gp", "gd", "gi"].forEach(i => $(i).value = ""); $("ft").textContent = "Add new gem"; $("msg").textContent = "";}
-    function edit(id) {
-      const g = gems.find(x => x.id === id); if (!g) return;
-      $("gid").value = g.id; $("gn").value = g.name; $("gt").value = g.type || ""; $("gc").value = g.carats || ""; $("gp").value = g.price || ""; $("gd").value = g.description || "";
-      $("ft").textContent = "Edit gem (leave photo empty to keep old one)"; scrollTo({top: 0, behavior: "smooth"});
-    }
-    async function save() {
-      const name = $("gn").value.trim(); if (!name) {$("msg").textContent = "Name is required"; return;}
-      $("sv").disabled = true; $("msg").textContent = "Saving...";
-      const rec = {name, type: $("gt").value.trim(), carats: $("gc").value || null, price: $("gp").value || null, description: $("gd").value.trim()};
-      const f = $("gi").files[0];
-      if (f) {
-        const path = Date.now() + "-" + f.name.replace(/[^\w.]/g, "_");
-        const up = await sb.storage.from("gems").upload(path, f);
-        if (up.error) {$("msg").textContent = "Photo upload failed: " + up.error.message; $("sv").disabled = false; return;}
-        rec.image_url = sb.storage.from("gems").getPublicUrl(path).data.publicUrl;
-      }
-      const id = $("gid").value;
-      const {error} = id ? await sb.from("gems").update(rec).eq("id", id) : await sb.from("gems").insert(rec);
-      $("sv").disabled = false;
-      if (error) {$("msg").textContent = "Error: " + error.message; return;}
-      resetF(); $("msg").textContent = "Saved ✔"; load();
-    }
-    async function del(id) {
-      if (!confirm("Remove this gem from the website?")) return;
-      const {error} = await sb.from("gems").delete().eq("id", id);
-      if (error) alert(error.message); else load();
-    }
-    addEventListener("hashchange", route); route(); load();
-  </script>
+/* ---- Admin ---- */
+function renderAdmin(){ $("alist").innerHTML = gems.map(g=>card(g,true)).join("") || '<div class="empty">No gems yet.</div>'; }
+async function route(){
+  const isAdmin = location.hash === "#admin";
+  $("pub").classList.toggle("hide", isAdmin); $("adm").classList.toggle("hide", !isAdmin);
+  if(isAdmin){
+    const {data} = await sb.auth.getSession();
+    $("login").classList.toggle("hide", !!data.session); $("dash").classList.toggle("hide", !data.session);
+    if(data.session) renderAdmin();
+  }
+}
+async function login(){
+  const {error} = await sb.auth.signInWithPassword({email:$("em").value, password:$("pw").value});
+  $("lerr").textContent = error ? "Wrong email or password" : ""; if(!error) route();
+}
+async function logout(){ await sb.auth.signOut(); route(); }
+function initTypes(){
+  $("gts").innerHTML = '<option value="">Select type...</option>' + TYPES.map(t=>`<option>${esc(t)}</option>`).join("") + '<option value="__other">Other (type manually)</option>';
+}
+function typeChg(){ $("gto").classList.toggle("hide", $("gts").value !== "__other"); }
+function getType(){ return $("gts").value === "__other" ? $("gto").value.trim() : $("gts").value; }
+function resetF(){
+  ["gid","gn","gc","gp","gd","gi","gto"].forEach(i=>$(i).value="");
+  $("gts").value=""; typeChg();
+  $("ft").textContent="Add new gem"; $("msg").textContent="";
+}
+function edit(id){
+  const g = gems.find(x=>x.id===id); if(!g) return;
+  $("gid").value=g.id; $("gn").value=g.name; $("gc").value=g.carats||""; $("gp").value=g.price||""; $("gd").value=g.description||"";
+  const t = g.type || "";
+  if(TYPES.includes(t)){ $("gts").value=t; $("gto").value=""; }
+  else if(t){ $("gts").value="__other"; $("gto").value=t; }
+  else { $("gts").value=""; $("gto").value=""; }
+  typeChg();
+  $("ft").textContent="Edit gem (leave photo empty to keep old one)"; scrollTo({top:0,behavior:"smooth"});
+}
+async function save(){
+  const name=$("gn").value.trim(); if(!name){ $("msg").textContent="Name is required"; return; }
+  $("sv").disabled=true; $("msg").textContent="Saving...";
+  const rec = {name, type:getType(), carats:$("gc").value||null, price:$("gp").value||null, description:$("gd").value.trim()};
+  const f = $("gi").files[0];
+  if(f){
+    const path = Date.now()+"-"+f.name.replace(/[^\w.]/g,"_");
+    const up = await sb.storage.from("gems").upload(path,f);
+    if(up.error){ $("msg").textContent="Photo upload failed: "+up.error.message; $("sv").disabled=false; return; }
+    rec.image_url = sb.storage.from("gems").getPublicUrl(path).data.publicUrl;
+  }
+  const id = $("gid").value;
+  const {error} = id ? await sb.from("gems").update(rec).eq("id",id) : await sb.from("gems").insert(rec);
+  $("sv").disabled=false;
+  if(error){ $("msg").textContent="Error: "+error.message; return; }
+  resetF(); $("msg").textContent="Saved ✔"; load();
+}
+async function del(id){
+  if(!confirm("Remove this gem from the website?")) return;
+  const {error} = await sb.from("gems").delete().eq("id",id);
+  if(error) alert(error.message); else load();
+}
+addEventListener("hashchange",route); initTypes(); route(); load();
+</script>
 </body>
-
 </html>
