@@ -12,6 +12,8 @@
 header{padding:20px 16px 14px;text-align:center;border-bottom:1px solid var(--bd)}
 h1{margin:0;line-height:0}h1 img{width:min(240px,62vw);height:auto}
 .card{box-shadow:0 2px 10px rgba(30,60,70,.06)}
+.media{position:relative}.media iframe{width:100%;aspect-ratio:1;border:0;display:block;background:#000}
+.vbtn{position:absolute;left:10px;bottom:10px;background:rgba(20,30,35,.78);color:#fff;border:0;padding:7px 13px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.85rem}
 .contact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .contact a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;font-weight:600;font-size:.95rem}
 .contact a.w{border-color:var(--wa);color:#128c4a}
@@ -71,6 +73,7 @@ a.lnk{color:var(--ac);cursor:pointer}
       <div class="row"><input id="gc" type="number" step="0.01" placeholder="Carats"><input id="gp" type="number" placeholder="Price (LKR)"></div>
       <textarea id="gd" rows="2" placeholder="Description (colour, origin, certificate...)"></textarea>
       <input id="gi" type="file" accept="image/*">
+      <input id="gv" placeholder="YouTube video link (Unlisted) - optional">
       <div class="row"><button class="pri" id="sv" onclick="save()">Save gem</button><button onclick="resetF()">Clear</button></div>
       <div id="msg" class="m"></div>
     </div>
@@ -111,9 +114,27 @@ function fillTypes(){
   const cur = $("tf").value, ts = [...new Set(gems.map(g=>g.type).filter(Boolean))];
   $("tf").innerHTML = '<option value="">All types</option>' + ts.map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("");
 }
+function ytId(u){
+  if(!u) return null;
+  const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function playVideo(btn, id){
+  const box = btn.parentElement;
+  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+}
+async function compress(file){
+  const bmp = await createImageBitmap(file);
+  const max = 1200, k = Math.min(1, max/Math.max(bmp.width,bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("compress failed")),"image/jpeg",0.82));
+}
 function card(g, admin){
   const msg = encodeURIComponent(`Hello, I'm interested in: ${g.name} (${g.carats||"-"} ct) - ${fmt(g.price)}. Ref: ${g.id.slice(0,8)}`);
-  const img = g.image_url ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy">` : `<div class="ph">💎</div>`;
+  const pic = g.image_url ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy">` : `<div class="ph">💎</div>`;
+  const vid = ytId(g.video_url);
+  const img = `<div class="media">${pic}${vid ? `<button class="vbtn" onclick="playVideo(this,'${vid}')">▶ Video</button>` : ""}</div>`;
   const acts = admin
     ? `<button class="ed" onclick="edit('${g.id}')">Edit</button><button class="del" onclick="del('${g.id}')">Sold / Delete</button>`
     : `<a class="call" href="tel:${PHONE}">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${msg}">WhatsApp</a>`;
@@ -149,13 +170,13 @@ function initTypes(){
 function typeChg(){ $("gto").classList.toggle("hide", $("gts").value !== "__other"); }
 function getType(){ return $("gts").value === "__other" ? $("gto").value.trim() : $("gts").value; }
 function resetF(){
-  ["gid","gn","gc","gp","gd","gi","gto"].forEach(i=>$(i).value="");
+  ["gid","gn","gc","gp","gd","gi","gv","gto"].forEach(i=>$(i).value="");
   $("gts").value=""; typeChg();
   $("ft").textContent="Add new gem"; $("msg").textContent="";
 }
 function edit(id){
   const g = gems.find(x=>x.id===id); if(!g) return;
-  $("gid").value=g.id; $("gn").value=g.name; $("gc").value=g.carats||""; $("gp").value=g.price||""; $("gd").value=g.description||"";
+  $("gid").value=g.id; $("gn").value=g.name; $("gc").value=g.carats||""; $("gp").value=g.price||""; $("gd").value=g.description||""; $("gv").value=g.video_url||"";
   const t = g.type || "";
   if(TYPES.includes(t)){ $("gts").value=t; $("gto").value=""; }
   else if(t){ $("gts").value="__other"; $("gto").value=t; }
@@ -166,11 +187,15 @@ function edit(id){
 async function save(){
   const name=$("gn").value.trim(); if(!name){ $("msg").textContent="Name is required"; return; }
   $("sv").disabled=true; $("msg").textContent="Saving...";
-  const rec = {name, type:getType(), carats:$("gc").value||null, price:$("gp").value||null, description:$("gd").value.trim()};
+  const vlink = $("gv").value.trim();
+  if(vlink && !ytId(vlink)){ $("msg").textContent="Video link is not a valid YouTube link"; $("sv").disabled=false; return; }
+  const rec = {name, type:getType(), carats:$("gc").value||null, price:$("gp").value||null, description:$("gd").value.trim(), video_url:vlink||null};
   const f = $("gi").files[0];
   if(f){
-    const path = Date.now()+"-"+f.name.replace(/[^\w.]/g,"_");
-    const up = await sb.storage.from("gems").upload(path,f);
+    let blob = f, ext = (f.name.split(".").pop()||"jpg").replace(/[^\w]/g,"") || "jpg";
+    try{ blob = await compress(f); ext = "jpg"; }catch(e){ /* upload original if compression fails */ }
+    const path = Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+    const up = await sb.storage.from("gems").upload(path, blob, {contentType: blob.type || f.type});
     if(up.error){ $("msg").textContent="Photo upload failed: "+up.error.message; $("sv").disabled=false; return; }
     rec.image_url = sb.storage.from("gems").getPublicUrl(path).data.publicUrl;
   }
