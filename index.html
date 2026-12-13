@@ -14,6 +14,16 @@ h1{margin:0;line-height:0}h1 img{width:min(240px,62vw);height:auto}
 .card{box-shadow:0 2px 10px rgba(30,60,70,.06)}
 .media{position:relative}.media iframe{width:100%;aspect-ratio:1;border:0;display:block;background:#000}
 .vbtn{position:absolute;left:10px;bottom:10px;background:rgba(20,30,35,.78);color:#fff;border:0;padding:7px 13px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.85rem}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 0}
+.thumbs img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:2px solid transparent;cursor:pointer;flex:none;aspect-ratio:1}
+.thumbs img.on{border-color:var(--ac)}
+.eth{position:relative;flex:none}.eth img{cursor:default;border-color:var(--bd)}
+.eth button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border-radius:50%;border:0;background:var(--dg);color:#fff;font-size:.7rem;cursor:pointer;line-height:20px}
+.media img{cursor:zoom-in}
+.lb{position:fixed;inset:0;background:rgba(15,20,25,.93);display:flex;align-items:center;justify-content:center;z-index:50}
+.lb.hide{display:none}.lb img{max-width:92vw;max-height:86vh;object-fit:contain;border-radius:8px}
+.lb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:1.4rem;cursor:pointer;padding:0}
+.lbx{top:14px;right:14px}.lbp{left:10px;top:50%}.lbn{right:10px;top:50%}
 .contact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .contact a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;font-weight:600;font-size:.95rem}
 .contact a.w{border-color:var(--wa);color:#128c4a}
@@ -72,7 +82,9 @@ a.lnk{color:var(--ac);cursor:pointer}
       <input id="gto" class="hide" placeholder="Type the gem type here...">
       <div class="row"><input id="gc" type="number" step="0.01" placeholder="Carats"><input id="gp" type="number" placeholder="Price (LKR)"></div>
       <textarea id="gd" rows="2" placeholder="Description (colour, origin, certificate...)"></textarea>
-      <input id="gi" type="file" accept="image/*">
+      <div class="m">Photos (up to 6). The first photo is the main one.</div>
+      <div id="eimgs" class="thumbs"></div>
+      <input id="gi" type="file" accept="image/*" multiple>
       <input id="gv" placeholder="YouTube video link (Unlisted) - optional">
       <div class="row"><button class="pri" id="sv" onclick="save()">Save gem</button><button onclick="resetF()">Clear</button></div>
       <div id="msg" class="m"></div>
@@ -82,6 +94,12 @@ a.lnk{color:var(--ac);cursor:pointer}
 </div>
 </div>
 
+<div id="lb" class="lb hide" onclick="if(event.target===this)closeBox()">
+  <button class="lbx" onclick="closeBox()">✕</button>
+  <button class="lbp" onclick="stepBox(-1)">‹</button>
+  <img id="lbi" alt="">
+  <button class="lbn" onclick="stepBox(1)">›</button>
+</div>
 <footer id="contactFoot"></footer>
 
 <script>
@@ -114,6 +132,36 @@ function fillTypes(){
   const cur = $("tf").value, ts = [...new Set(gems.map(g=>g.type).filter(Boolean))];
   $("tf").innerHTML = '<option value="">All types</option>' + ts.map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("");
 }
+function gpics(g){ return (g.images && g.images.length) ? g.images : (g.image_url ? [g.image_url] : []); }
+function mediaHTML(g,i){
+  const pics = gpics(g), vid = ytId(g.video_url);
+  const pic = pics.length ? `<img src="${esc(pics[i]||pics[0])}" alt="${esc(g.name)}" onclick="openBox('${g.id}',${i})">` : `<div class="ph">💎</div>`;
+  return pic + (vid ? `<button class="vbtn" onclick="playVideo(this,'${vid}')">▶ Video</button>` : "");
+}
+function setPic(el,id,i){
+  const g = gems.find(x=>x.id===id); if(!g) return;
+  const card = el.closest(".card");
+  card.querySelector(".media").innerHTML = mediaHTML(g,i);
+  card.querySelectorAll(".thumbs img").forEach((t,n)=>t.classList.toggle("on",n===i));
+}
+let bx = {pics:[],i:0};
+function openBox(id,i){
+  const g = gems.find(x=>x.id===id); if(!g) return;
+  bx = {pics:gpics(g), i:i||0}; showBox(); $("lb").classList.remove("hide");
+}
+function showBox(){
+  $("lbi").src = bx.pics[bx.i];
+  const many = bx.pics.length>1;
+  document.querySelector(".lbp").style.display = many?"":"none"; document.querySelector(".lbn").style.display = many?"":"none";
+}
+function stepBox(d){ bx.i = (bx.i + d + bx.pics.length) % bx.pics.length; showBox(); }
+function closeBox(){ $("lb").classList.add("hide"); $("lbi").src=""; }
+addEventListener("keydown",e=>{ if($("lb").classList.contains("hide")) return; if(e.key==="Escape")closeBox(); if(e.key==="ArrowLeft")stepBox(-1); if(e.key==="ArrowRight")stepBox(1); });
+let curImgs = [];
+function renderEimgs(){
+  $("eimgs").innerHTML = curImgs.map((u,i)=>`<div class="eth"><img src="${esc(u)}" alt=""><button onclick="rmImg(${i})" title="Remove">✕</button></div>`).join("");
+}
+function rmImg(i){ curImgs.splice(i,1); renderEimgs(); }
 function ytId(u){
   if(!u) return null;
   const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
@@ -132,9 +180,8 @@ async function compress(file){
 }
 function card(g, admin){
   const msg = encodeURIComponent(`Hello, I'm interested in: ${g.name} (${g.carats||"-"} ct) - ${fmt(g.price)}. Ref: ${g.id.slice(0,8)}`);
-  const pic = g.image_url ? `<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy">` : `<div class="ph">💎</div>`;
-  const vid = ytId(g.video_url);
-  const img = `<div class="media">${pic}${vid ? `<button class="vbtn" onclick="playVideo(this,'${vid}')">▶ Video</button>` : ""}</div>`;
+  const pics = gpics(g);
+  const img = `<div class="media">${mediaHTML(g,0)}</div>` + (pics.length>1 ? `<div class="thumbs">${pics.map((u,i)=>`<img class="${i===0?"on":""}" src="${esc(u)}" alt="" loading="lazy" onclick="setPic(this,'${g.id}',${i})">`).join("")}</div>` : "");
   const acts = admin
     ? `<button class="ed" onclick="edit('${g.id}')">Edit</button><button class="del" onclick="del('${g.id}')">Sold / Delete</button>`
     : `<a class="call" href="tel:${PHONE}">📞 Call</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${msg}">WhatsApp</a>`;
@@ -172,17 +219,17 @@ function getType(){ return $("gts").value === "__other" ? $("gto").value.trim() 
 function resetF(){
   ["gid","gn","gc","gp","gd","gi","gv","gto"].forEach(i=>$(i).value="");
   $("gts").value=""; typeChg();
-  $("ft").textContent="Add new gem"; $("msg").textContent="";
+  $("ft").textContent="Add new gem"; $("msg").textContent=""; curImgs=[]; renderEimgs();
 }
 function edit(id){
   const g = gems.find(x=>x.id===id); if(!g) return;
-  $("gid").value=g.id; $("gn").value=g.name; $("gc").value=g.carats||""; $("gp").value=g.price||""; $("gd").value=g.description||""; $("gv").value=g.video_url||"";
+  $("gid").value=g.id; $("gn").value=g.name; $("gc").value=g.carats||""; $("gp").value=g.price||""; $("gd").value=g.description||""; $("gv").value=g.video_url||""; curImgs=[...gpics(g)]; renderEimgs();
   const t = g.type || "";
   if(TYPES.includes(t)){ $("gts").value=t; $("gto").value=""; }
   else if(t){ $("gts").value="__other"; $("gto").value=t; }
   else { $("gts").value=""; $("gto").value=""; }
   typeChg();
-  $("ft").textContent="Edit gem (leave photo empty to keep old one)"; scrollTo({top:0,behavior:"smooth"});
+  $("ft").textContent="Edit gem (new photos are added to existing ones)"; scrollTo({top:0,behavior:"smooth"});
 }
 async function save(){
   const name=$("gn").value.trim(); if(!name){ $("msg").textContent="Name is required"; return; }
@@ -190,15 +237,20 @@ async function save(){
   const vlink = $("gv").value.trim();
   if(vlink && !ytId(vlink)){ $("msg").textContent="Video link is not a valid YouTube link"; $("sv").disabled=false; return; }
   const rec = {name, type:getType(), carats:$("gc").value||null, price:$("gp").value||null, description:$("gd").value.trim(), video_url:vlink||null};
-  const f = $("gi").files[0];
-  if(f){
+  const files = [...$("gi").files];
+  if(curImgs.length + files.length > 6){ $("msg").textContent="Maximum 6 photos per gem"; $("sv").disabled=false; return; }
+  const urls = [];
+  for(let n=0;n<files.length;n++){
+    const f = files[n]; $("msg").textContent = `Uploading photo ${n+1} of ${files.length}...`;
     let blob = f, ext = (f.name.split(".").pop()||"jpg").replace(/[^\w]/g,"") || "jpg";
     try{ blob = await compress(f); ext = "jpg"; }catch(e){ /* upload original if compression fails */ }
     const path = Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
     const up = await sb.storage.from("gems").upload(path, blob, {contentType: blob.type || f.type});
     if(up.error){ $("msg").textContent="Photo upload failed: "+up.error.message; $("sv").disabled=false; return; }
-    rec.image_url = sb.storage.from("gems").getPublicUrl(path).data.publicUrl;
+    urls.push(sb.storage.from("gems").getPublicUrl(path).data.publicUrl);
   }
+  rec.images = [...curImgs, ...urls];
+  rec.image_url = rec.images[0] || null;
   const id = $("gid").value;
   const {error} = id ? await sb.from("gems").update(rec).eq("id",id) : await sb.from("gems").insert(rec);
   $("sv").disabled=false;
